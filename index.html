@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Voice to Human · 零 AI 味口述转长文工作台</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>口述转长文校对台</h1>
+        <p class="subtitle">保留原句与真实语感，逐词核对每一处修改</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnSample" class="btn btn-ghost" type="button">载入示例口述稿</button>
+      <button id="btnSettings" class="btn btn-ghost" type="button">模型设置（可选）</button>
+      <button id="btnExport" class="btn btn-secondary" type="button">导出 Markdown</button>
+      <button id="btnCopy" class="btn btn-primary" type="button">复制成稿</button>
+    </div>
+  </header>
+
+  <section id="settingsPanel" class="settings-panel hidden" aria-label="模型接口设置">
+    <div class="settings-grid">
+      <label class="field">
+        <span>API Base URL（OpenAI 兼容）</span>
+        <input id="apiBase" type="url" placeholder="https://api.openai.com/v1" />
+      </label>
+      <label class="field">
+        <span>API Key（仅存于本机浏览器）</span>
+        <input id="apiKey" type="password" placeholder="sk-..." />
+      </label>
+      <label class="field">
+        <span>模型名称</span>
+        <input id="apiModel" type="text" placeholder="gpt-4.1-mini / deepseek-chat" />
+      </label>
+    </div>
+    <div class="settings-footer">
+      <span class="hint">不填密钥也可使用内置「本地清理 + AI 味雷达 + 红绿校对 Diff」功能。</span>
+      <button id="btnSaveSettings" class="btn btn-secondary" type="button">保存到本地</button>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <section class="pane">
+      <div class="pane-head">
+        <h2>原始口述草稿</h2>
+        <span id="rawMeta" class="meta tabular">0 字</span>
+      </div>
+      <textarea id="rawInput" class="editor" placeholder="把豆包、Whisper 等语音转文字的原始草稿粘贴在这里……"></textarea>
+      <div class="pane-bar">
+        <button id="btnLocalClean" class="btn btn-primary" type="button">本地去口头禅与分段</button>
+        <button id="btnAiPolish" class="btn btn-secondary" type="button">调用模型克制润色</button>
+        <span id="statusText" class="status"></span>
+      </div>
+    </section>
+
+    <section class="pane">
+      <div class="pane-head">
+        <div class="tabs" role="tablist">
+          <button id="tabEdit" class="tab active" role="tab" aria-selected="true" type="button">成稿编辑</button>
+          <button id="tabDiff" class="tab" role="tab" aria-selected="false" type="button">红绿校对 Diff</button>
+        </div>
+        <span id="outMeta" class="meta tabular">0 字</span>
+      </div>
+      <textarea id="outEditor" class="editor" placeholder="整理后的文章会出现在这里，可直接手动微调……"></textarea>
+      <div id="diffView" class="diff-view hidden" aria-live="polite"></div>
+
+      <div class="radar-bar" id="radarBar">
+        <span class="radar-label">AI 味雷达</span>
+        <div id="radarTags" class="radar-tags">
+          <span class="tag tag-clean">尚未检测到明显 AI 套话</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
