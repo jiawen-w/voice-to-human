@@ -43,6 +43,20 @@ function localCleanTranscript(raw) {
   return paras.join("\n\n");
 }
 
+function stripCommonAiSlop(text) {
+  let out = (text || "").trim();
+  if (!out) return "";
+  out = out
+    .replace(/(值得注意的是|换句话说|总而言之|综上所述|接下来让我们|不可否认的是)[，,：:\s]*/g, "")
+    .replace(/赋能/g, "帮助")
+    .replace(/颠覆/g, "改变")
+    .replace(/降维打击/g, "明显领先")
+    .replace(/！+/g, "。")
+    .replace(/!+/g, "。")
+    .replace(/。{2,}/g, "。");
+  return out;
+}
+
 function scanAiSlop(text) {
   const hits = [];
   for (const rule of SLOP_RULES) {
@@ -200,9 +214,24 @@ function init() {
 
   $("btnLocalClean").addEventListener("click", () => {
     $("outEditor").value = localCleanTranscript($("rawInput").value);
+    localStorage.setItem("vth_out_draft", $("outEditor").value);
     $("statusText").textContent = "已完成本地去口头禅与短段整理";
     updateStatsAndRadar();
   });
+
+  $("btnStripSlop").addEventListener("click", () => {
+    const src = $("outEditor").value.trim() || $("rawInput").value.trim();
+    $("outEditor").value = stripCommonAiSlop(src);
+    localStorage.setItem("vth_out_draft", $("outEditor").value);
+    $("statusText").textContent = "已本地清理常见 AI 过渡词与营销词";
+    updateStatsAndRadar();
+  });
+
+  // Restore autosaved drafts
+  const savedRaw = localStorage.getItem("vth_raw_draft");
+  const savedOut = localStorage.getItem("vth_out_draft");
+  if (savedRaw) $("rawInput").value = savedRaw;
+  if (savedOut) $("outEditor").value = savedOut;
 
   $("btnAiPolish").addEventListener("click", runAiPolish);
 
@@ -247,8 +276,14 @@ function init() {
     URL.revokeObjectURL(a.href);
   });
 
-  $("rawInput").addEventListener("input", updateStatsAndRadar);
-  $("outEditor").addEventListener("input", updateStatsAndRadar);
+  $("rawInput").addEventListener("input", () => {
+    localStorage.setItem("vth_raw_draft", $("rawInput").value);
+    updateStatsAndRadar();
+  });
+  $("outEditor").addEventListener("input", () => {
+    localStorage.setItem("vth_out_draft", $("outEditor").value);
+    updateStatsAndRadar();
+  });
   updateStatsAndRadar();
 }
 
